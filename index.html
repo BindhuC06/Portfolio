@@ -136,10 +136,22 @@
 
   .hero-graphic-inner {
     transform: rotate(-45deg); /* Counter-rotate text/elements inside */
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
     font-weight: 800;
     font-size: 2.5rem;
     color: #111;
+  }
+
+  .hero-graphic-inner img {
+    max-width: 85%;
+    max-height: 85%;
+    object-fit: contain;
+    display: block;
   }
 
   .hero-text {
@@ -376,6 +388,16 @@
     margin-bottom: 0.8rem;
   }
 
+  .project-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .project-title a:hover {
+    color: var(--text-dim);
+  }
+
   .project-desc {
     font-size: 14px;
     color: var(--text-dim);
@@ -387,6 +409,26 @@
     opacity: 0.5;
     background: #f7f7f7;
     pointer-events: none;
+  }
+
+  .projects-footer {
+    margin-top: 2.5rem;
+  }
+
+  /* --- SCROLL REVEAL --- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .project-card.soon.reveal.visible {
+    opacity: 0.5;
   }
 
   /* --- SKILLS --- */
@@ -468,7 +510,14 @@
       border-right: none;
       border-bottom: 1px solid var(--border);
     }
-    aside ul { display: none; } /* Drop redundant links on small viewports */
+    aside ul {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      margin-top: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    aside ul a span { display: none; }
     main { margin-left: 0; padding-right: 0; }
     #hero { grid-template-columns: 1fr; text-align: center; padding-top: 2rem; }
     .hero-graphic-container { margin-bottom: 2rem; }
@@ -492,7 +541,7 @@
     <li><a href="#contact">Contact <span>→</span></a></li>
   </ul>
   <div class="aside-footer">
-    <a href="mailto:YOUR_EMAIL">bindulahari2006@gmail.com</a>
+    <a href="mailto:bindulahari2006@gmail.com">bindulahari2006@gmail.com</a>
   </div>
 </aside>
 
@@ -509,7 +558,7 @@
         Computer Vision<span class="hl">.</span>
       </h1>
       <p class="tagline">
-        3rd year B.Tech CSE @ GITAM University · Building models that make a difference· Interested in various branches of machine learning such as computer vision and Natural Language Processing.
+        3rd year B.Tech CSE @ GITAM University · Building models that make a difference · Interested in various branches of machine learning such as Computer Vision and Natural Language Processing.
       </p>
       <div class="hero-btns">
         <a href="#experience" class="btn">View Work</a>
@@ -520,7 +569,7 @@
     <!-- The Diamond / Square Graphic Element Inspired by the image -->
     <div class="hero-graphic-container">
       <div class="hero-graphic-inner">
-        <img src="./no-background-image(1).png">
+        <img src="./no-background-image(1).png" alt="Bindhu Chakka portrait">
       </div>
     </div>
 
@@ -536,7 +585,7 @@
     <div class="about-block">
       <p>I'm a third-year Computer Science student at GITAM University with a 9.06 CGPA, focused on applied machine learning and computer vision.</p>
       <p>I recently completed a research internship at the Computer Vision Lab, Central University of Tripura, where I designed and built an end-to-end anomaly detection pipeline combining scene graph generation, graph attention networks, and energy-based modeling.</p>
-      <p>These Days, i have been focusing on Reinforcement Learning methods and i am deepening my knowledge in this domain. I'm eager to deepen my skills in supervised, unsupervised, and sequential learning methods and advance towards new innovations.</p>
+      <p>These days, I have been focusing on Reinforcement Learning methods and I am deepening my knowledge in this domain. I'm eager to deepen my skills in supervised, unsupervised, and sequential learning methods and advance towards new innovations.</p>
     </div>
   </section>
 
@@ -549,18 +598,18 @@
 
     <div class="exp-card">
       <div class="exp-top">
-        <span class="exp-role">Computer Vision Research Intern</span>
-        <span class="exp-date">2025</span>
+        <span class="exp-role">Research Intern</span>
+        <span class="exp-date">05/2026</span>
       </div>
-      <div class="exp-org">Computer Vision Lab · Central University of Tripura</div>
+      <div class="exp-org">Tripura University · Computer Vision Laboratory · Agartala</div>
       <ul class="exp-bullets">
-        <li>Designed an end-to-end anomaly detection pipeline integrating YOLO-World, RelTR, GAT, and an Energy-Based Model for open-vocabulary scene understanding across 53 real-world images.</li>
-        <li>Engineered scene graph construction from object detections using 308-dim spatial-relational node features; applied 2-layer Graph Attention Networks, successfully building graphs for 37 of 53 inputs.</li>
-        <li>Trained an EBM anomaly scorer using contrastive learning, flagging 20 anomalous scene graphs (54.1%) at energy threshold 2.2; backward verification confirmed 13 true positives with 11 sensitive nodes localized.</li>
-        <li>Extended the detection backbone to open-vocabulary settings via cosine-similarity-based semantic alignment against a custom taxonomy, removing dependency on fixed class labels.</li>
+        <li>Designed an end-to-end anomaly detection pipeline integrating LVLMs, GAT, and an Energy-Based Model (EBM) for scene/context understanding and testing across 1000 real-world images.</li>
+        <li>Engineered scene graph construction from object detections using spatial-relational features; applied Graph Attention Networks for structured relational reasoning.</li>
+        <li>Trained an EBM anomaly scorer using contrastive learning, flagging anomalous scene graphs at a tuned energy threshold by introducing a 2-way anomaly check.</li>
+        <li>Dataset used: GQA (publicly available).</li>
       </ul>
       <div class="tags">
-        <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">YOLO-World</span><span class="tag">RelTR</span><span class="tag">GAT</span><span class="tag">EBM</span><span class="tag">Scene Graphs</span><span class="tag">GloVe</span>
+        <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">LVLMs</span><span class="tag">GAT</span><span class="tag">EBM</span><span class="tag">Scene Graphs</span><span class="tag">Contrastive Learning</span><span class="tag">GQA</span>
       </div>
     </div>
   </section>
@@ -568,7 +617,7 @@
   <!-- PROJECTS -->
   <section id="projects">
     <div class="section-header">
-      <span class="section-label">03 / Built</span>
+      <span class="section-label">03 / BUILT</span>
       <h2 class="section-title">Projects</h2>
     </div>
 
@@ -576,7 +625,7 @@
       <div class="project-card">
         <div>
           <div class="project-num">01</div>
-          <div class="project-title" href="">Twitter Sentiment Analysis</div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Sentiment-Analysis" target="_blank" rel="noopener noreferrer">Twitter Sentiment Analysis ↗</a></div>
           <p class="project-desc">Naive Bayes classifier from scratch on 10,000 tweets. Regex preprocessing, Laplace smoothing, log-likelihood scoring. ~96% accuracy on test data.</p>
         </div>
         <div class="tags">
@@ -587,7 +636,7 @@
       <div class="project-card">
         <div>
           <div class="project-num">02</div>
-          <div class="project-title">MNIST Digit Classifier</div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Digit-Classifier-Model" target="_blank" rel="noopener noreferrer">MNIST Digit Classifier ↗</a></div>
           <p class="project-desc">Simple Neural network digit classifier on 70k images with modular ML pipeline, preprocessing, normalization, and reproducible experiment structure.</p>
         </div>
         <div class="tags">
@@ -598,8 +647,8 @@
       <div class="project-card">
         <div>
           <div class="project-num">03</div>
-          <div class="project-title">Multi Armed Bandit</div>
-          <p class="project-desc">A from-scratch implementation of the Multi-Armed Bandit problem in Python, exploring the famous RL tradeoff-- exploration vs exploitation using Epsilon Greedy method.</p>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Multi-Armed-Bandit" target="_blank" rel="noopener noreferrer">Multi-Armed Bandit ↗</a></div>
+          <p class="project-desc">A from-scratch implementation of the Multi-Armed Bandit problem in Python, exploring the famous RL tradeoff — exploration vs exploitation using Epsilon-Greedy action selection.</p>
         </div>
         <div class="tags">
           <span class="tag">Python</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span>
@@ -609,8 +658,8 @@
       <div class="project-card">
         <div>
           <div class="project-num">04</div>
-          <div class="project-title" href="">FrozenLake: Q_learning</div>
-          <p class="project-desc">An implementation and analysis of Tabular Q-Learning(off-policy RL) algorithm on the Gymnasium FrozenLake-v1 env. Features Hyperparameter tuning (learning rate and discount rate) and performance visualizations.</p>
+          <div class="project-title"><a href="https://github.com/BindhuC06/FrozenLake-Q_Learning" target="_blank" rel="noopener noreferrer">FrozenLake: Q-Learning ↗</a></div>
+          <p class="project-desc">An implementation and analysis of Tabular Q-Learning (off-policy RL) algorithm on the Gymnasium FrozenLake-v1 env. Features hyperparameter tuning (learning rate and discount rate) and performance visualizations.</p>
         </div>
         <div class="tags">
           <span class="tag">Python</span><span class="tag">Gymnasium</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span>
@@ -620,21 +669,72 @@
       <div class="project-card">
         <div>
           <div class="project-num">05</div>
-          <div class="project-title" href="">CartPole: Deep Q_networks</div>
-          <p class="project-desc">The implementation of DQNs to solve the given Cartpole Env since, the tablular learning methods are of no use in such continuous state space.</p>
+          <div class="project-title"><a href="https://github.com/BindhuC06/CartPole-DQNs" target="_blank" rel="noopener noreferrer">CartPole: Deep Q-Networks ↗</a></div>
+          <p class="project-desc">The implementation of DQNs to solve the CartPole environment, since tabular learning methods are not practical in a continuous state space.</p>
         </div>
         <div class="tags">
           <span class="tag">Python</span><span class="tag">Gymnasium</span><span class="tag">PyTorch</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span>
         </div>
       </div>
 
-      <div class="project-card soon">
+      <div class="project-card">
         <div>
           <div class="project-num">06</div>
-          <div class="project-title">Movie/Show Recommendation System</div>
-          <p class="project-desc">In progress — architectural engineering planning phase.</p>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Stock-Trading-Agent-Powered-BY-Reinforcement-Learning" target="_blank" rel="noopener noreferrer">RL Stock Trading Agent ↗</a></div>
+          <p class="project-desc">Deep Q-Network trading agent for single-stock trading, built with PyTorch and a Gymnasium-style custom environment using price history and technical indicators (SMA, RSI) as state.</p>
+        </div>
+        <div class="tags">
+          <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">Gymnasium</span><span class="tag">DQN</span>
         </div>
       </div>
+
+      <div class="project-card">
+        <div>
+          <div class="project-num">07</div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Byte-Pair-Encoding" target="_blank" rel="noopener noreferrer">Byte-Pair Encoding (BPE) ↗</a></div>
+          <p class="project-desc">Building a small BPE tokenizer model from scratch to understand how LMs and LLMs break down input texts into subword tokens.</p>
+        </div>
+        <div class="tags">
+          <span class="tag">Python</span><span class="tag">NLP</span><span class="tag">Tokenization</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div>
+          <div class="project-num">08</div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Akira" target="_blank" rel="noopener noreferrer">Akira ↗</a></div>
+          <p class="project-desc">Personal operating system for students and professionals (ongoing).</p>
+        </div>
+        <div class="tags">
+          <span class="tag">Python</span><span class="tag">In Progress</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div>
+          <div class="project-num">09</div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/AI-career-copilot" target="_blank" rel="noopener noreferrer">AI Career Copilot ↗</a></div>
+          <p class="project-desc">A smart career buddy system built for the IBM SkillsBuild Hackathon.</p>
+        </div>
+        <div class="tags">
+          <span class="tag">Python</span><span class="tag">AI</span><span class="tag">Hackathon</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div>
+          <div class="project-num">10</div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/High-Concurrency-Reservation-Engine-" target="_blank" rel="noopener noreferrer">High-Concurrency Reservation Engine ↗</a></div>
+          <p class="project-desc">A reservation platform designed to safely handle thousands of concurrent users competing for limited inventory.</p>
+        </div>
+        <div class="tags">
+          <span class="tag">Python</span><span class="tag">Concurrency</span><span class="tag">Backend</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="projects-footer">
+      <a href="https://github.com/BindhuC06?tab=repositories" class="contact-link" target="_blank" rel="noopener noreferrer">View Repositories on GitHub →</a>
     </div>
   </section>
 
@@ -653,7 +753,6 @@
           <div class="skill-tag">C / C++</div>
           <div class="skill-tag">Java</div>
           <div class="skill-tag">SQL</div>
-          <div class="skill-tag">JavaScript</div>
         </div>
       </div>
       <div class="skill-group">
@@ -661,27 +760,33 @@
         <div class="skill-tags">
           <div class="skill-tag">PyTorch</div>
           <div class="skill-tag">TensorFlow</div>
-          <div class="skill-tag">GAT & EBM</div>
-          <div class="skill-tag">YOLO Frameworks</div>
-          <div class="skill-tag">GloVe / NLP</div>
+          <div class="skill-tag">Neural Networks</div>
+          <div class="skill-tag">Reinforcement Learning</div>
+          <div class="skill-tag">Computer Vision</div>
         </div>
       </div>
       <div class="skill-group">
-        <h4>Tools</h4>
+        <h4>Tools and Interfaces</h4>
         <div class="skill-tags">
           <div class="skill-tag">Git Version Control</div>
           <div class="skill-tag">Linux / Unix Shells</div>
           <div class="skill-tag">FastAPI</div>
-          <div class="skill-tag">HTML / CSS</div>
+          <div class="skill-tag">Shell Programming</div>
         </div>
       </div>
       <div class="skill-group">
-        <h4>Concepts</h4>
+        <h4>Coursework</h4>
         <div class="skill-tags">
-          <div class="skill-tag">Computer Vision</div>
-          <div class="skill-tag">Graph Neural Networks</div>
-          <div class="skill-tag">Contrastive Learning</div>
-          <div class="skill-tag">Reinforcement Learning</div>
+          <div class="skill-tag">Data Structures and Algorithms</div>
+          <div class="skill-tag">Computer Organization and Architecture</div>
+          <div class="skill-tag">Operating System</div>
+          <div class="skill-tag">Computer Networks</div>
+          <div class="skill-tag">Object Oriented Programming</div>
+          <div class="skill-tag">Database Management Systems</div>
+          <div class="skill-tag">Artificial intelligence and Machine Learning</div>
+          <div class="skill-tag">Quantum Mechanics and Quantum Computing</div>
+          <div class="skill-tag">Cyber Physical Systems</div>
+          <div class="skill-tag">Neural Networks and Deep Learning</div>
         </div>
       </div>
     </div>
@@ -694,14 +799,17 @@
       <h2 class="section-title">Get In Touch</h2>
     </div>
     <p style="font-size: 16px; color: var(--text-dim); max-width: 550px; margin-bottom: 2rem;">
-      Open to research collaborations, internships, and Job openings. Drop an electronic line or connect on social platforms.
+      Open to research collaborations, internships, and job openings. Drop an email or connect on social platforms.
     </p>
     <div class="contact-row">
-      <a href="https://github.com/BindhuC06" class="contact-link" target="_blank">GitHub</a>
-      <a href="https://www.linkedin.com/in/bindhu-chakka/" class="contact-link" target="_blank">LinkedIn</a>
+      <a href="https://github.com/BindhuC06" class="contact-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/bindhu-chakka/" class="contact-link" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     </div>
   </section>
 
+  <footer>
+    © 2026 Bindhu Chakka · Built with HTML &amp; CSS
+  </footer>
 
 </main>
 
@@ -711,16 +819,13 @@
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
+        entry.target.classList.add('visible');
       }
     });
   }, { threshold: 0.05 });
 
   sections.forEach(sec => {
-    sec.style.opacity = '0';
-    sec.style.transform = 'translateY(24px)';
-    sec.style.transition = 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
+    sec.classList.add('reveal');
     observer.observe(sec);
   });
 </script>
