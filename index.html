@@ -359,19 +359,85 @@
     color: var(--text-dim);
   }
 
+  .avatar-stage {
+    position: relative;
+    padding: 14px;
+    margin: 1rem 0;
+    perspective: 900px;
+    cursor: pointer;
+  }
+
+  .cv-corner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--accent);
+    opacity: 0.55;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+  }
+
+  .cv-corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; transform: translate(-4px, -4px); }
+  .cv-corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; transform: translate(4px, -4px); }
+  .cv-corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; transform: translate(-4px, 4px); }
+  .cv-corner.br { bottom: 0; right: 0; border-left: none; border-top: none; transform: translate(4px, 4px); }
+
+  .hero-portrait-tile:hover .cv-corner {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .cv-label {
+    position: absolute;
+    top: -10px;
+    left: 22px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .hero-portrait-tile:hover .cv-label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
   .diamond-frame {
-    width: 260px;
-    height: 260px;
+    position: relative;
+    width: 250px;
+    height: 250px;
     background: var(--bg);
-    border-radius: 36px;
+    border-radius: 32px;
     border: 2px solid var(--accent);
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 1.5rem 0;
-    transition: border-color 0.35s ease, transform 0.2s ease-out;
+    transform-style: preserve-3d;
+    transition: border-color 0.35s ease, transform 0.16s ease-out, box-shadow 0.3s ease;
     box-shadow: 0 20px 60px rgba(var(--accent-rgb), 0.16);
+  }
+
+  .diamond-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, transparent 28%, rgba(255, 255, 255, 0.32) 50%, transparent 72%);
+    transform: translateX(-120%);
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .hero-portrait-tile:hover .diamond-frame::after {
+    transform: translateX(120%);
   }
 
   .diamond-inner {
@@ -985,9 +1051,16 @@
         <span>NODE_01 // RESEARCH</span>
         <span>GQA · PPO · ACID</span>
       </div>
-      <div class="diamond-frame" id="hero-diamond">
-        <div class="diamond-inner">
-          <img src="./avatar.jpg" alt="Bindhu Chakka avatar">
+      <div class="avatar-stage" id="avatar-stage" title="Click to pulse attention graph">
+        <span class="cv-corner tl"></span>
+        <span class="cv-corner tr"></span>
+        <span class="cv-corner bl"></span>
+        <span class="cv-corner br"></span>
+        <span class="cv-label">BINDHU // 0.99</span>
+        <div class="diamond-frame" id="hero-diamond">
+          <div class="diamond-inner">
+            <img src="./avatar.gif" alt="Bindhu Chakka avatar">
+          </div>
         </div>
       </div>
       <div class="portrait-meta">
@@ -1437,6 +1510,7 @@
   let width = 0, height = 0;
   const mouse = { x: -9999, y: -9999, active: false };
   const nodes = [];
+  const ripples = [];
 
   const initGraph = () => {
     width = canvas.width = window.innerWidth;
@@ -1480,14 +1554,27 @@
       }
 
       const dm = mouse.active ? Math.hypot(n.x - mouse.x, n.y - mouse.y) : 9999;
-      const boost = dm < cursorRadius ? 1 - dm / cursorRadius : 0;
+      let boost = dm < cursorRadius ? 1 - dm / cursorRadius : 0;
+
+      for (let rIdx = 0; rIdx < ripples.length; rIdx++) {
+        const rp = ripples[rIdx];
+        const dr = Math.abs(Math.hypot(n.x - rp.x, n.y - rp.y) - rp.radius);
+        if (dr < 65) {
+          boost = Math.max(boost, (1 - dr / 65) * rp.alpha * 1.4);
+        }
+      }
 
       for (let j = i + 1; j < nodes.length; j++) {
         const m = nodes[j];
         const d = Math.hypot(n.x - m.x, n.y - m.y);
         if (d < maxDist) {
           const dm2 = mouse.active ? Math.hypot(m.x - mouse.x, m.y - mouse.y) : 9999;
-          const boost2 = dm2 < cursorRadius ? 1 - dm2 / cursorRadius : 0;
+          let boost2 = dm2 < cursorRadius ? 1 - dm2 / cursorRadius : 0;
+          for (let rIdx = 0; rIdx < ripples.length; rIdx++) {
+            const rp = ripples[rIdx];
+            const dr2 = Math.abs(Math.hypot(m.x - rp.x, m.y - rp.y) - rp.radius);
+            if (dr2 < 65) boost2 = Math.max(boost2, (1 - dr2 / 65) * rp.alpha * 1.4);
+          }
           const edgeBoost = Math.max(boost, boost2);
           const alpha = (1 - d / maxDist) * (0.08 + edgeBoost * 0.55);
           ctx.strokeStyle = edgeBoost > 0.05
@@ -1502,11 +1589,25 @@
       }
 
       ctx.fillStyle = boost > 0.05
-        ? `rgba(${rgb}, ${0.35 + boost * 0.65})`
+        ? `rgba(${rgb}, ${Math.min(1, 0.35 + boost * 0.65)})`
         : isLight ? `rgba(17, 17, 19, ${baseNodeAlpha})` : `rgba(255, 255, 255, ${baseNodeAlpha})`;
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r + boost * 2.6, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    for (let rIdx = ripples.length - 1; rIdx >= 0; rIdx--) {
+      const rp = ripples[rIdx];
+      rp.radius += 8;
+      rp.alpha *= 0.965;
+      ctx.strokeStyle = `rgba(${rgb}, ${rp.alpha * 0.5})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      if (rp.alpha < 0.03 || rp.radius > rp.maxRadius) {
+        ripples.splice(rIdx, 1);
+      }
     }
 
     if (!reducedMotion) requestAnimationFrame(renderGraph);
@@ -1515,18 +1616,34 @@
   initGraph();
   renderGraph();
 
-  // --- 3. HERO DIAMOND MAGNETIC TILT & CARD SPOTLIGHT ---
+  // --- 3. AVATAR 3D TILT, CLICK RIPPLE & CARD SPOTLIGHT ---
   const heroDiamond = document.getElementById('hero-diamond');
   const heroTile = document.getElementById('hero-portrait-tile');
+  const avatarStage = document.getElementById('avatar-stage');
   if (heroDiamond && heroTile && !reducedMotion) {
     heroTile.addEventListener('mousemove', (e) => {
       const r = heroTile.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) / 22;
-      const dy = (e.clientY - (r.top + r.height / 2)) / 22;
-      heroDiamond.style.transform = `translate(${dx}px, ${dy}px)`;
+      const nx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const ny = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      const rotY = nx * 10;
+      const rotX = -ny * 10;
+      heroDiamond.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.03)`;
     });
     heroTile.addEventListener('mouseleave', () => {
-      heroDiamond.style.transform = 'translate(0px, 0px)';
+      heroDiamond.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+    });
+  }
+
+  if (avatarStage) {
+    avatarStage.addEventListener('click', () => {
+      const rect = avatarStage.getBoundingClientRect();
+      ripples.push({
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        radius: 30,
+        maxRadius: Math.max(width, height) * 0.9,
+        alpha: 0.95
+      });
     });
   }
 
