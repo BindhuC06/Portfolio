@@ -1,42 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portfolio — Bindhu</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>Bindhu Chakka — ML, RL &amp; Systems</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  @font-face {
+    font-family: 'Geist Serif';
+    src: url('./fonts/GeistSerifVF.woff2') format('woff2-variations'),
+         url('./fonts/GeistSerif-Regular.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg: #0e0e0e;          /* Dark mode default background */
-    --card-bg: #161616;     /* Dark card surface */
-    --text: #f3f3f3;        /* Crisp light text */
-    --text-dim: #9e9e9e;    /* Muted text for descriptions */
-    --yellow: #f8cb12;      /* Signature bright geometric yellow */
-    --border: #262626;
-    --btn-hover: #ffffff;
+    --bg: #f4f4f0;
+    --bg-elevated: #ffffff;
+    --card-bg: rgba(255, 255, 255, 0.88);
+    --card-solid: #ffffff;
+    --surface-subtle: rgba(17, 17, 19, 0.03);
+    --text: #111113;
+    --text-dim: #3f3f46;
+    --text-faint: #a1a1aa;
+    --accent: #2563eb;
+    --accent-dim: rgba(37, 99, 235, 0.12);
+    --accent-rgb: 37, 99, 235;
+    --accent-ink: #ffffff;
+    --border: rgba(17, 17, 19, 0.12);
+    --border-strong: rgba(17, 17, 19, 0.28);
+    --ghost-hover: rgba(17, 17, 19, 0.05);
+    --shadow: rgba(0, 0, 0, 0.08);
+    --display: 'Bricolage Grotesque', sans-serif;
+    --sans: 'Geist Serif', Georgia, serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #09090b;
+    --bg-elevated: #111114;
+    --card-bg: rgba(17, 17, 20, 0.82);
+    --card-solid: #141418;
+    --surface-subtle: rgba(255, 255, 255, 0.03);
+    --text: #f4f4f5;
+    --text-dim: #c4c4cc;
+    --text-faint: #52525b;
+    --accent: #3b82f6;
+    --accent-dim: rgba(59, 130, 246, 0.14);
+    --accent-rgb: 59, 130, 246;
+    --accent-ink: #ffffff;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.22);
     --ghost-hover: rgba(255, 255, 255, 0.06);
-    --watermark: rgba(255, 255, 255, 0.03);
-    --shadow: rgba(0, 0, 0, 0.35);
-    --sans: 'Plus Jakarta Sans', sans-serif;
-    --mono: 'JetBrains Mono', monospace;
+    --shadow: rgba(0, 0, 0, 0.45);
   }
 
-  [data-theme="light"] {
-    --bg: #f3f3f3;
-    --card-bg: #ffffff;
-    --text: #111111;
-    --text-dim: #666666;
-    --yellow: #f8cb12;
-    --border: #dddddd;
-    --btn-hover: #000000;
-    --ghost-hover: rgba(0, 0, 0, 0.05);
-    --watermark: rgba(0, 0, 0, 0.03);
-    --shadow: rgba(0, 0, 0, 0.04);
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
   }
 
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+  }
 
   body {
     background: var(--bg);
@@ -45,429 +74,834 @@
     font-size: 14px;
     line-height: 1.6;
     overflow-x: hidden;
-    display: flex; /* Flex layout to host the permanent sidebar navigation */
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
-  /* --- LEFT SIDEBAR NAVIGATION --- */
-  aside {
+  /* --- INTERACTIVE ATTENTION GRAPH BACKGROUND --- */
+  #graph-bg {
     position: fixed;
-    top: 0; left: 0; bottom: 0;
-    width: 280px;
-    background: var(--bg);
-    padding: 3.5rem 2.5rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    border-right: 1px solid transparent; /* Keeps layout clean */
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* --- TOP SCROLL PROGRESS --- */
+  #scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background: var(--accent);
+    z-index: 1000;
+    transition: width 0.08s linear, background-color 0.3s ease;
+    pointer-events: none;
+  }
+
+  /* --- TOP TELEMETRY NAVBAR --- */
+  header.topbar {
+    position: sticky;
+    top: 0;
     z-index: 100;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(244, 244, 240, 0.78);
+    border-bottom: 1px solid var(--border);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
   }
 
-  .nav-logo {
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--text);
-    letter-spacing: -0.03em;
-  }
-  .nav-logo span { color: var(--text-dim); }
-
-  aside ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin-top: -4rem;
+  [data-theme="dark"] header.topbar {
+    background: rgba(9, 9, 11, 0.72);
   }
 
-  aside ul a {
-    color: var(--text-dim);
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    transition: color 0.2s, padding-left 0.2s;
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.9rem 1.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid transparent;
-    padding-bottom: 0.2rem;
-    max-width: 160px;
+    gap: 1rem;
   }
 
-  aside ul a:hover {
-    color: var(--text);
-    padding-left: 4px;
-  }
-
-  .aside-footer {
-    font-size: 12px;
-    color: var(--text-dim);
-  }
-  
-  .aside-footer a {
-    color: var(--text);
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     text-decoration: none;
-    font-weight: 700;
-    display: block;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid var(--text);
-    width: fit-content;
+    color: var(--text);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.03em;
   }
 
-  .theme-toggle {
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    padding: 0.25rem 0;
+    border-bottom: 1.5px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    color: var(--text);
+  }
+
+  .nav-links a.active {
+    border-bottom-color: var(--accent);
+  }
+
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .icon-btn {
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--text);
     background: var(--card-bg);
     border: 1px solid var(--border);
-    padding: 0.5rem 0.9rem;
+    padding: 0.4rem 0.7rem;
     cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
+    transition: border-color 0.2s, background-color 0.2s;
   }
 
-  .theme-toggle:hover {
+  .icon-btn:hover {
+    border-color: var(--accent);
     background: var(--ghost-hover);
   }
 
-  /* --- MAIN CONTENT CONTAINER --- */
+  /* --- MAIN SHELL --- */
   main {
-    margin-left: 280px; /* Offset for sidebar */
-    flex: 1;
-    padding-right: 4rem;
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem 5rem;
   }
 
   section {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 8rem 2rem;
-    min-height: 80vh;
+    padding: 5.5rem 0 2rem;
   }
 
-  /* --- HERO SECTION (Asymmetric Graphic Style) --- */
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+  }
+
+  .sec-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+
+  .sec-title {
+    font-family: var(--display);
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  /* --- HERO BENTO --- */
   #hero {
+    padding-top: 4rem;
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    align-items: center;
-    gap: 2rem;
-    position: relative;
-    padding-top: 6rem;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 1.5rem;
+    align-items: stretch;
   }
 
-  /* The Geometric Colored Profile Backing from image_da3831.png */
-  .hero-graphic-container {
+  .hero-main-tile {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    backdrop-filter: blur(12px);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 0.3rem 0.75rem;
+    width: fit-content;
+    margin-bottom: 1.75rem;
+  }
+
+  .status-pill .pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulseGlow 2s infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(1.35); }
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(2.6rem, 5vw, 4.4rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 .accent { color: var(--accent); transition: color 0.3s ease; }
+
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text-dim);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 2.25rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.85rem 1.5rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 1px solid var(--accent);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .btn:hover { transform: translateY(-2px); opacity: 0.92; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    background: var(--ghost-hover);
+  }
+
+  .hero-portrait-tile {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
     position: relative;
-    width: 320px;
-    height: 320px;
-    margin: 0 auto;
-    background: var(--yellow);
-    border-radius: 80px; /* Gives that smooth geometric diamond/square blob look */
-    transform: rotate(45deg);
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+  }
+
+  .portrait-meta {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .diamond-frame {
+    width: 260px;
+    height: 260px;
+    background: var(--bg);
+    border-radius: 36px;
+    border: 2px solid var(--accent);
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin: 1.5rem 0;
+    transition: border-color 0.35s ease, transform 0.2s ease-out;
+    box-shadow: 0 20px 60px rgba(var(--accent-rgb), 0.16);
   }
 
-  .hero-graphic-inner {
-    transform: rotate(-45deg); /* Counter-rotate text/elements inside */
+  .diamond-inner {
     width: 100%;
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    font-weight: 800;
-    font-size: 2.5rem;
-    color: #111;
   }
 
-  .hero-graphic-inner img {
-    max-width: 85%;
-    max-height: 85%;
-    object-fit: contain;
+  .diamond-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     display: block;
   }
 
-  .hero-text {
+  /* --- BENTO CARDS & SPOTLIGHT --- */
+  .bento-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 2rem;
     position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
   }
 
-  .hero-label {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
+  .bento-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--accent-dim), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .bento-card:hover::before { opacity: 1; }
+  .bento-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 18px 40px var(--shadow);
+  }
+
+  /* --- ABOUT BENTO --- */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .about-copy p {
+    font-size: 14px;
+    font-weight: 480;
     color: var(--text-dim);
-    margin-bottom: 1rem;
-    display: block;
+    line-height: 1.75;
+    margin-bottom: 1.1rem;
   }
 
-  h1 {
-    font-size: clamp(3rem, 5.5vw, 5.5rem);
-    font-weight: 800;
-    color: var(--text);
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-    margin-bottom: 1.5rem;
-  }
+  .about-copy p:last-child { margin-bottom: 0; }
+  .about-copy strong { color: var(--text); font-weight: 600; }
 
-  h1 .hl { color: var(--text-dim); }
-
-  .tagline {
-    font-size: 15px;
-    color: var(--text-dim);
-    margin-bottom: 2.5rem;
-    max-width: 520px;
-    line-height: 1.7;
-  }
-
-  .hero-btns {
-    display: flex;
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 1rem;
   }
 
-  .btn {
-    font-family: var(--sans);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    padding: 0.9rem 2rem;
-    background: var(--text);
-    color: var(--bg);
-    text-decoration: none;
-    cursor: pointer;
-    transition: transform 0.2s, background-color 0.2s;
-    text-transform: uppercase;
-  }
-
-  .btn:hover {
-    background: var(--btn-hover);
-    transform: translateY(-2px);
-  }
-
-  .btn-ghost {
-    background: transparent;
+  .stat-box {
     border: 1px solid var(--border);
-    color: var(--text);
+    padding: 1.1rem;
+    background: var(--surface-subtle);
   }
 
-  .btn-ghost:hover {
-    background: var(--ghost-hover);
-    color: var(--text);
-  }
-
-  /* Decorative watermarked structural numbers like the huge "01" */
-  .watermark-num {
-    position: absolute;
-    right: 2rem;
-    bottom: -2rem;
-    font-size: 14rem;
-    font-weight: 900;
-    color: var(--watermark);
-    line-height: 1;
-    pointer-events: none;
-    letter-spacing: -0.05em;
-  }
-
-  /* --- SECTION STRUCTURES --- */
-  .section-header {
-    margin-bottom: 4rem;
-  }
-
-  .section-label {
+  .stat-val {
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.2;
+    margin-bottom: 0.3rem;
+  }
+
+  .stat-lbl {
+    font-size: 11.5px;
+    font-weight: 500;
     color: var(--text-dim);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    display: block;
-    margin-bottom: 0.5rem;
   }
 
-  .section-title {
-    font-size: 3rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-  }
-
-  /* --- ABOUT --- */
-  .about-block {
-    max-width: 750px;
-  }
-
-  .about-block p {
-    font-size: 18px;
-    color: var(--text);
-    line-height: 1.8;
-    margin-bottom: 1.5rem;
-  }
-
-  /* --- EXPERIENCE & CARDS --- */
-  .exp-card {
-    background: var(--card-bg);
-    padding: 3rem;
-    border: 1px solid var(--border);
-    margin-bottom: 2rem;
-    transition: box-shadow 0.3s ease;
-  }
-
-  .exp-card:hover {
-    box-shadow: 0 20px 40px rgba(0,0,0,0.03);
-  }
-
+  /* --- EXPERIENCE + PIPELINE --- */
   .exp-top {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
   }
 
-  .exp-role {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--text);
-    letter-spacing: -0.02em;
-  }
-
-  .exp-date {
+  .exp-role { font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .exp-date { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .exp-org {
     font-family: var(--mono);
     font-size: 12px;
     color: var(--text-dim);
-    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1.5rem;
   }
 
-  .exp-org {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-dim);
-    margin-bottom: 2rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  .pipeline-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    font-family: var(--mono);
+    font-size: 11px;
   }
+
+  .pipe-node {
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+  }
+
+  .pipe-arrow { color: var(--accent); }
 
   .exp-bullets {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.85rem;
   }
 
   .exp-bullets li {
-    font-size: 15px;
+    font-size: 13.5px;
+    font-weight: 480;
     color: var(--text-dim);
-    padding-left: 1.5rem;
+    padding-left: 1.3rem;
     position: relative;
-    line-height: 1.6;
   }
 
   .exp-bullets li::before {
-    content: '—';
+    content: '→';
     position: absolute;
     left: 0;
-    color: var(--text);
+    color: var(--accent);
+    font-family: var(--mono);
   }
 
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 2.5rem;
+    gap: 0.45rem;
+    margin-top: 1.5rem;
   }
 
   .tag {
     font-family: var(--mono);
     font-size: 11px;
-    padding: 4px 12px;
-    background: var(--bg);
-    color: var(--text);
-    font-weight: 500;
+    padding: 3px 9px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
   }
 
-  /* --- PROJECTS --- */
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 2rem;
+  /* --- PROJECTS KINETIC BENTO --- */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
   }
+
+  .filter-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.45rem 0.9rem;
+    background: var(--card-bg);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-pill:hover { color: var(--text); border-color: var(--border-strong); }
+  .filter-pill.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .bento-projects {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.25rem;
+  }
+
+  .span-7 { grid-column: span 7; }
+  .span-5 { grid-column: span 5; }
+  .span-6 { grid-column: span 6; }
+  .span-4 { grid-column: span 4; }
 
   .project-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    padding: 2.5rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 280px;
-    transition: transform 0.2s, box-shadow 0.2s;
+    min-height: 270px;
   }
 
-  .project-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px var(--shadow);
+  .project-card.hidden-by-filter {
+    display: none;
+  }
+
+  .project-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
   }
 
   .project-num {
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  .project-links {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+  }
+
+  .mini-action {
+    font-family: var(--mono);
+    font-size: 11px;
     color: var(--text-dim);
-    margin-bottom: 2rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.55rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .mini-action:hover {
+    color: var(--text);
+    border-color: var(--accent);
   }
 
   .project-title {
-    font-size: 22px;
+    font-family: var(--display);
+    font-size: 20px;
     font-weight: 700;
-    color: var(--text);
     letter-spacing: -0.02em;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.6rem;
   }
 
   .project-title a {
-    color: inherit;
+    color: var(--text);
     text-decoration: none;
-    transition: color 0.2s;
   }
 
-  .project-title a:hover {
-    color: var(--text-dim);
-  }
+  .project-title a:hover { color: var(--accent); }
 
   .project-desc {
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 480;
     color: var(--text-dim);
-    line-height: 1.6;
-    margin-bottom: 2rem;
+    line-height: 1.65;
   }
 
-  .project-card.soon {
-    opacity: 0.5;
-    background: #f7f7f7;
-    pointer-events: none;
+  /* --- CUSTOM INTERACTIVE MINI-WIDGETS INSIDE TOP 3 BENTO CARDS --- */
+  .mini-widget {
+    margin-top: 1.25rem;
+    padding: 0.9rem;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .widget-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .sim-output {
+    margin-top: 0.65rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .sim-output strong { color: var(--accent); }
+
+  .akira-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .akira-tab {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+
+  .akira-tab.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .sparkline-wrap {
+    margin-top: 0.65rem;
+  }
+
+  .sparkline-svg {
+    width: 100%;
+    height: 54px;
+    overflow: visible;
   }
 
   .projects-more {
-    display: none;
-    margin-top: 2rem;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, margin-top 0.35s ease;
   }
 
   .projects-more.open {
-    display: block;
+    max-height: 2400px;
+    opacity: 1;
+    margin-top: 1.25rem;
   }
 
   .projects-footer {
-    margin-top: 2.5rem;
+    margin-top: 1.75rem;
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
     align-items: center;
   }
 
-  /* --- SCROLL REVEAL --- */
+  /* --- SKILLS BENTO --- */
+  .skills-bento {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+
+  .skill-group h4 {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .skill-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 13px;
+    font-weight: 480;
+    color: var(--text-dim);
+  }
+
+  .coursework-wide {
+    grid-column: 1 / -1;
+  }
+
+  .coursework-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .course-pill {
+    font-size: 12.5px;
+    font-weight: 480;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    padding: 0.4rem 0.85rem;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .course-pill:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* --- CONTACT --- */
+  .contact-bento {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  footer {
+    padding: 3rem 0 1rem;
+    border-top: 1px solid var(--border);
+    margin-top: 4rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* --- SLIDE-OVER EXPERIMENT DRAWER & COMMAND PALETTE --- */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(480px, 100vw);
+    background: var(--card-solid);
+    border-left: 1px solid var(--border-strong);
+    z-index: 501;
+    padding: 2.25rem;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .drawer.open { transform: translateX(0); }
+
+  .cmd-modal {
+    position: fixed;
+    top: 18%;
+    left: 50%;
+    transform: translateX(-50%) scale(0.96);
+    width: min(520px, 92vw);
+    background: var(--card-solid);
+    border: 1px solid var(--border-strong);
+    z-index: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .cmd-modal.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) scale(1);
+  }
+
+  .cmd-input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .cmd-list {
+    list-style: none;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+
+  .cmd-item {
+    padding: 0.65rem 0.85rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .cmd-item:hover {
+    background: var(--ghost-hover);
+    color: var(--text);
+  }
+
+  /* --- REVEAL --- */
   .reveal {
     opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(18px);
+    transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .reveal.visible {
@@ -475,182 +909,157 @@
     transform: translateY(0);
   }
 
-  .project-card.soon.reveal.visible {
-    opacity: 0.5;
+  /* --- RESPONSIVE --- */
+  @media (max-width: 960px) {
+    #hero { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; }
+    .skills-bento { grid-template-columns: repeat(2, 1fr); }
+    .span-7, .span-5, .span-6, .span-4 { grid-column: span 12; }
   }
 
-  /* --- SKILLS --- */
-  .skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 3rem;
+  @media (max-width: 680px) {
+    .nav-links { display: none; }
+    .skills-bento { grid-template-columns: 1fr; }
+    .hero-main-tile { padding: 2rem; }
   }
 
-  .skill-group h4 {
-    font-size: 14px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text);
-    margin-bottom: 1.2rem;
-    border-bottom: 2px solid var(--text);
-    padding-bottom: 0.4rem;
-  }
-
-  .skill-tags {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-
-  .skill-tag {
-    font-size: 14px;
-    color: var(--text-dim);
-    transition: color 0.2s;
-  }
-  .skill-tag:hover {
-    color: var(--text);
-  }
-
-  /* --- CONTACT --- */
-  .contact-row {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-top: 2rem;
-  }
-
-  .contact-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--text);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    border: 1px solid var(--border);
-    background: var(--card-bg);
-    padding: 0.8rem 1.5rem;
-    transition: background 0.2s;
-  }
-
-  .contact-link:hover {
-    background: var(--bg);
-  }
-
-  /* --- FOOTER --- */
-  footer {
-    padding: 4rem 2rem;
-    font-size: 12px;
-    color: var(--text-dim);
-    border-top: 1px solid var(--border);
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-
-  /* --- RESPONSIVE MOBILE OVERRIDES --- */
-  @media (max-width: 900px) {
-    body { flex-direction: column; }
-    aside {
-      position: relative;
-      width: 100%;
-      padding: 2rem;
-      border-right: none;
-      border-bottom: 1px solid var(--border);
-    }
-    aside ul {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 0.75rem 1.5rem;
-      margin-top: 1.5rem;
-      margin-bottom: 1.5rem;
-    }
-    aside ul a span { display: none; }
-    main { margin-left: 0; padding-right: 0; }
-    #hero { grid-template-columns: 1fr; text-align: center; padding-top: 2rem; }
-    .hero-graphic-container { margin-bottom: 2rem; }
-    .hero-btns { justify-content: center; }
-    .watermark-num { display: none; }
-    .exp-top { flex-direction: column; }
-    .section-title { font-size: 2.2rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { transition: none; opacity: 1; transform: none; }
+    .status-pill .pulse { animation: none; }
   }
 </style>
 </head>
 <body>
 
-<!-- PERMANENT LEFT SIDEBAR NAV FROM IMAGE -->
-<aside>
-  <div class="nav-logo">Bindhu Chakka<span class="hl">.</span></div>
-  <ul>
-    <li><a href="#about">About <span>→</span></a></li>
-    <li><a href="#experience">Experience <span>→</span></a></li>
-    <li><a href="#projects">Works <span>→</span></a></li>
-    <li><a href="#skills">Skills <span>→</span></a></li>
-    <li><a href="#contact">Contact <span>→</span></a></li>
-  </ul>
-  <div class="aside-footer">
-    <a href="mailto:bindulahari2006@gmail.com">bindulahari2006@gmail.com</a>
-    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light or dark mode">☀ Light Mode</button>
-  </div>
-</aside>
+<canvas id="graph-bg" aria-hidden="true"></canvas>
+<div id="scroll-progress" aria-hidden="true"></div>
 
-<!-- MAIN CONTENT BLOCK -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#hero" class="brand">
+      <span class="brand-dot"></span>
+      <span>Bindhu.</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Works</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+
+    <div class="topbar-controls">
+      <button type="button" class="icon-btn" id="cmd-trigger" title="Command Palette (Ctrl+K)">⌘K</button>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark or light mode">☀</button>
+    </div>
+  </div>
+</header>
+
 <main>
-  
-  <!-- HERO -->
+  <!-- HERO BENTO -->
   <section id="hero">
-    <div class="hero-text">
-      <span class="hero-label">Computer Science Engineering / AI-ML</span>
-      <h1>
-        Bindhu<span class="hl">.</span><br>
-        ML, Research &amp;<br>
-        Computer Vision<span class="hl">.</span>
-      </h1>
-      <p class="tagline">
-        3rd year B.Tech CSE @ GITAM University · Building models that make a difference · Interested in various branches of machine learning such as Computer Vision and Natural Language Processing.
-      </p>
-      <div class="hero-btns">
-        <a href="#experience" class="btn">View Work</a>
+    <div class="hero-main-tile">
+      <div>
+        <div class="status-pill">
+          <span class="pulse"></span>
+          <span>B.TECH CSE @ GITAM · 9.06 CGPA · HYDERABAD</span>
+        </div>
+        <h1>
+          Bindhu Chakka<span class="accent">.</span><br>
+          ML, RL &amp;<br>
+          Systems<span class="accent">.</span>
+        </h1>
+        <p class="hero-sub">
+          Building at the intersection of applied machine learning, reinforcement learning, and high-concurrency backend systems—from graph-based anomaly detection to lock-safe transactional APIs.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a href="#projects" class="btn">Explore Works ↓</a>
         <a href="#contact" class="btn btn-ghost">Get in Touch</a>
       </div>
     </div>
-    
-    <!-- The Diamond / Square Graphic Element Inspired by the image -->
-    <div class="hero-graphic-container">
-      <div class="hero-graphic-inner">
-        <img src="./no-background-image(1).png" alt="Bindhu Chakka portrait">
+
+    <div class="hero-portrait-tile" id="hero-portrait-tile">
+      <div class="portrait-meta">
+        <span>NODE_01 // RESEARCH</span>
+        <span>GQA · PPO · ACID</span>
+      </div>
+      <div class="diamond-frame" id="hero-diamond">
+        <div class="diamond-inner">
+          <img src="./avatar.jpg" alt="Bindhu Chakka avatar">
+        </div>
+      </div>
+      <div class="portrait-meta">
+        <span>TRIPURA CV LAB</span>
+        <span>SIH 2026</span>
       </div>
     </div>
-
-    <div class="watermark-num">01</div>
   </section>
 
   <!-- ABOUT -->
   <section id="about">
-    <div class="section-header">
-      <span class="section-label">01 / BIOGRAPHY</span>
-      <h2 class="section-title">About Me</h2>
+    <div class="sec-head">
+      <div>
+        <span class="sec-label">01 / BIOGRAPHY</span>
+        <h2 class="sec-title">About Me</h2>
+      </div>
     </div>
-    <div class="about-block">
-      <p>I'm a B.Tech Computer Science &amp; Engineering student at GITAM University (9.06 CGPA), building at the intersection of applied machine learning, reinforcement learning, and high-concurrency backend systems.</p>
-      <p>As a Research Intern at Tripura University's Computer Vision Laboratory, I designed an end-to-end anomaly detection pipeline combining LVLMs, Graph Attention Networks, and Energy-Based Modeling on the GQA dataset across 1,000 real-world images.</p>
-      <p>Across my projects, I enjoy going deep from first principles—whether it's implementing BPE tokenizers and RL algorithms (DQN, PPO) from scratch, building a transactional FastAPI reservation engine with PostgreSQL row-level locking, or engineering real-time audio deepfake detection for Smart India Hackathon 2026. Outside of code, I serve as PR Head at the CSI Chapter and Secretary at KadAI.</p>
+
+    <div class="about-grid">
+      <div class="bento-card about-copy">
+        <p>I'm a <strong>B.Tech Computer Science &amp; Engineering</strong> student at GITAM University (9.06 CGPA), building at the intersection of applied machine learning, reinforcement learning, and high-concurrency backend systems.</p>
+        <p>As a <strong>Research Intern at Tripura University's Computer Vision Laboratory</strong>, I designed an end-to-end anomaly detection pipeline combining LVLMs, Graph Attention Networks, and Energy-Based Modeling on the GQA dataset across 1,000 real-world images.</p>
+        <p>Across my projects, I enjoy going deep from first principles—implementing BPE tokenizers and RL algorithms (DQN, PPO) from scratch, engineering transactional FastAPI services with PostgreSQL row-level locking, and building real-time audio deepfake detection for Smart India Hackathon 2026. Outside of code, I serve as <strong>PR Head at CSI Chapter</strong> and <strong>Secretary at KadAI</strong>.</p>
+      </div>
+
+      <div class="bento-card telemetry-grid">
+        <div class="stat-box">
+          <div class="stat-val">9.06</div>
+          <div class="stat-lbl">B.Tech CSE CGPA @ GITAM</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">1,000</div>
+          <div class="stat-lbl">GQA images in EBM pipeline</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">0</div>
+          <div class="stat-lbl">Double-bookings under 500 concurrent reqs</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">SIH '26</div>
+          <div class="stat-lbl">Dual-Sentinel Audio Deepfake PS-104</div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- EXPERIENCE -->
   <section id="experience">
-    <div class="section-header">
-      <span class="section-label">02 / WORK HISTORY</span>
-      <h2 class="section-title">Experience</h2>
+    <div class="sec-head">
+      <div>
+        <span class="sec-label">02 / WORK HISTORY</span>
+        <h2 class="sec-title">Experience</h2>
+      </div>
     </div>
 
-    <div class="exp-card">
+    <div class="bento-card">
       <div class="exp-top">
         <span class="exp-role">Research Intern</span>
         <span class="exp-date">05/2026</span>
       </div>
       <div class="exp-org">Tripura University · Computer Vision Laboratory · Agartala</div>
+
+      <div class="pipeline-strip" aria-label="Research pipeline architecture">
+        <span class="pipe-node">GQA Images (1000)</span>
+        <span class="pipe-arrow">→</span>
+        <span class="pipe-node">LVLMs + Scene Graph</span>
+        <span class="pipe-arrow">→</span>
+        <span class="pipe-node">Graph Attention Network</span>
+        <span class="pipe-arrow">→</span>
+        <span class="pipe-node">EBM (2-Way Anomaly Check)</span>
+      </div>
+
       <ul class="exp-bullets">
         <li>Designed an end-to-end anomaly detection pipeline integrating LVLMs, GAT, and an Energy-Based Model (EBM) for scene/context understanding and testing across 1000 real-world images.</li>
         <li>Engineered scene graph construction from object detections using spatial-relational features; applied Graph Attention Networks for structured relational reasoning.</li>
@@ -665,61 +1074,135 @@
 
   <!-- PROJECTS -->
   <section id="projects">
-    <div class="section-header">
-      <span class="section-label">03 / BUILT</span>
-      <h2 class="section-title">Projects</h2>
+    <div class="sec-head">
+      <div>
+        <span class="sec-label">03/</span>
+        <h2 class="sec-title">Projects</h2>
+      </div>
     </div>
 
-    <div class="projects-grid">
-      <div class="project-card">
+    <div class="filter-bar" role="group" aria-label="Filter projects by category">
+      <button type="button" class="filter-pill active" data-filter="all">All (10)</button>
+      <button type="button" class="filter-pill" data-filter="systems">Systems</button>
+      <button type="button" class="filter-pill" data-filter="rl">RL &amp; ML</button>
+      <button type="button" class="filter-pill" data-filter="tools">NLP &amp; Tools</button>
+    </div>
+
+    <div class="bento-projects" id="projects-top">
+      <!-- 01: RESERVATION ENGINE (Interactive Concurrency Simulator) -->
+      <div class="bento-card project-card span-7" data-cat="systems">
         <div>
-          <div class="project-num">01</div>
-          <div class="project-title"><a href="https://github.com/BindhuC06/High-Concurrency-Reservation-Engine-" target="_blank" rel="noopener noreferrer">High-Concurrency Reservation Engine ↗</a></div>
-          <p class="project-desc">A transactional FastAPI &amp; PostgreSQL reservation platform using row-level locking (with_for_update()) to safely handle thousands of concurrent users competing for limited inventory.</p>
+          <div class="project-head">
+            <span class="project-num">01 // SYSTEMS</span>
+            <div class="project-links">
+              <button type="button" class="mini-action" data-inspect="reservation">Inspect</button>
+              <a href="https://github.com/BindhuC06/High-Concurrency-Reservation-Engine-" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/High-Concurrency-Reservation-Engine-" target="_blank" rel="noopener noreferrer">High-Concurrency Reservation Engine</a></div>
+          <p class="project-desc">Transactional FastAPI &amp; PostgreSQL backend managing AVAILABLE → HELD → BOOKED / CANCELLED lifecycles with row-level locking (<code>with_for_update()</code>).</p>
+
+          <div class="mini-widget">
+            <div class="widget-row">
+              <span>LOCK_SIM // SEAT #A12</span>
+              <button type="button" class="mini-action" id="sim-concurrency-btn">▶ Simulate 500 Reqs</button>
+            </div>
+            <div class="sim-output" id="sim-concurrency-out">
+              State: <strong>AVAILABLE</strong> · Click simulate to stress-test PostgreSQL row locks.
+            </div>
+          </div>
         </div>
         <div class="tags">
-          <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">Concurrency</span>
+          <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">SQLAlchemy</span><span class="tag">HTTPX</span>
         </div>
       </div>
 
-      <div class="project-card">
+      <!-- 02: AKIRA (Interactive Mini Tab Preview) -->
+      <div class="bento-card project-card span-5" data-cat="systems">
         <div>
-          <div class="project-num">02</div>
-          <div class="project-title"><a href="https://github.com/BindhuC06/Akira" target="_blank" rel="noopener noreferrer">Akira ↗</a></div>
-          <p class="project-desc">Personal operating system for students and professionals (ongoing).</p>
+          <div class="project-head">
+            <span class="project-num">02 // PERSONAL OS</span>
+            <div class="project-links">
+              <a href="https://github.com/BindhuC06/Akira" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Akira" target="_blank" rel="noopener noreferrer">Akira</a></div>
+          <p class="project-desc">Personal operating system designed for students and professionals (ongoing).</p>
+
+          <div class="mini-widget">
+            <div class="akira-tabs">
+              <button type="button" class="akira-tab active" data-akira="status">status</button>
+              <button type="button" class="akira-tab" data-akira="focus">focus</button>
+              <button type="button" class="akira-tab" data-akira="stack">stack</button>
+            </div>
+            <div class="sim-output" id="akira-out">
+              &gt; akira --status: <strong>ACTIVE BUILD</strong> · unified workspace &amp; workflow kernel.
+            </div>
+          </div>
         </div>
         <div class="tags">
           <span class="tag">Python</span><span class="tag">In Progress</span>
         </div>
       </div>
 
-      <div class="project-card">
+      <!-- 03: RL STOCK TRADING AGENT (Interactive DQN vs PPO Sparkline) -->
+      <div class="bento-card project-card span-6" data-cat="rl">
         <div>
-          <div class="project-num">03</div>
-          <div class="project-title"><a href="https://github.com/BindhuC06/Stock-Trading-Agent-Powered-BY-Reinforcement-Learning" target="_blank" rel="noopener noreferrer">RL Stock Trading Agent ↗</a></div>
-          <p class="project-desc">Deep Q-Network and PPO trading agent for single-stock trading, built with PyTorch and a Gymnasium-style custom environment using price history and technical indicators (SMA, RSI).</p>
+          <div class="project-head">
+            <span class="project-num">03 // REINFORCEMENT LEARNING</span>
+            <div class="project-links">
+              <button type="button" class="mini-action" data-inspect="trading">Inspect</button>
+              <a href="https://github.com/BindhuC06/Stock-Trading-Agent-Powered-BY-Reinforcement-Learning" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Stock-Trading-Agent-Powered-BY-Reinforcement-Learning" target="_blank" rel="noopener noreferrer">RL Stock Trading Agent</a></div>
+          <p class="project-desc">Gymnasium-compatible JEPQ trading environment (OHLCV, 15-day SMA, RSI) comparing discrete DQN against continuous PPO Actor-Critic.</p>
+
+          <div class="mini-widget">
+            <div class="widget-row">
+              <span>POLICY_BENCH // 20% HOLD-OUT</span>
+              <button type="button" class="mini-action" id="toggle-policy-btn">Mode: PPO ($10,243.67)</button>
+            </div>
+            <div class="sparkline-wrap">
+              <svg class="sparkline-svg" viewBox="0 0 260 54" preserveAspectRatio="none">
+                <polyline id="policy-line" fill="none" stroke="var(--accent)" stroke-width="2" points="0,42 35,38 70,35 105,30 140,28 175,22 210,19 260,14"/>
+              </svg>
+            </div>
+          </div>
         </div>
         <div class="tags">
-          <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">Gymnasium</span><span class="tag">RL</span>
+          <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">Gymnasium</span><span class="tag">PPO / DQN</span>
         </div>
       </div>
 
-      <div class="project-card">
+      <!-- 04: LOG ANALYZER -->
+      <div class="bento-card project-card span-3 span-6" data-cat="tools">
         <div>
-          <div class="project-num">04</div>
-          <div class="project-title"><a href="https://github.com/BindhuC06/Log-analyzer" target="_blank" rel="noopener noreferrer">Log Analyzer ↗</a></div>
-          <p class="project-desc">A bash script that parses log files to surface error and warning messages for quick debugging.</p>
+          <div class="project-head">
+            <span class="project-num">04 // CLI TOOL</span>
+            <div class="project-links">
+              <a href="https://github.com/BindhuC06/Log-analyzer" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Log-analyzer" target="_blank" rel="noopener noreferrer">Log Analyzer</a></div>
+          <p class="project-desc">Bash script that parses server log files to surface error and warning messages for rapid triage and debugging.</p>
         </div>
         <div class="tags">
           <span class="tag">Shell</span><span class="tag">Bash</span><span class="tag">CLI</span>
         </div>
       </div>
 
-      <div class="project-card">
+      <!-- 05: BYTE-PAIR ENCODING -->
+      <div class="bento-card project-card span-6" data-cat="tools">
         <div>
-          <div class="project-num">05</div>
-          <div class="project-title"><a href="https://github.com/BindhuC06/Byte-Pair-Encoding" target="_blank" rel="noopener noreferrer">Byte-Pair Encoding (BPE) ↗</a></div>
-          <p class="project-desc">Building a small BPE tokenizer model from scratch to understand how LMs and LLMs break down input texts into subword tokens.</p>
+          <div class="project-head">
+            <span class="project-num">05 // BPE FROM SCRATCH</span>
+            <div class="project-links">
+              <a href="https://github.com/BindhuC06/Byte-Pair-Encoding" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="project-title"><a href="https://github.com/BindhuC06/Byte-Pair-Encoding" target="_blank" rel="noopener noreferrer">Byte-Pair Encoding (BPE)</a></div>
+          <p class="project-desc">From-scratch BPE tokenizer model demonstrating how LMs and LLMs merge frequent character pairs into subword tokens.</p>
         </div>
         <div class="tags">
           <span class="tag">Python</span><span class="tag">NLP</span><span class="tag">Tokenization</span>
@@ -727,57 +1210,73 @@
       </div>
     </div>
 
+    <!-- DROPDOWN PROJECTS (06 - 10) -->
     <div class="projects-more" id="projects-more">
-      <div class="projects-grid">
-        <div class="project-card">
+      <div class="bento-projects">
+        <div class="bento-card project-card span-4" data-cat="rl">
           <div>
-            <div class="project-num">06</div>
-            <div class="project-title"><a href="https://github.com/BindhuC06/CartPole-DQNs" target="_blank" rel="noopener noreferrer">CartPole: Deep Q-Networks ↗</a></div>
-            <p class="project-desc">The implementation of DQNs to solve the CartPole environment, since tabular learning methods are not practical in a continuous state space.</p>
+            <div class="project-head">
+              <span class="project-num">06 // RL</span>
+              <a href="https://github.com/BindhuC06/CartPole-DQNs" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+            <div class="project-title"><a href="https://github.com/BindhuC06/CartPole-DQNs" target="_blank" rel="noopener noreferrer">CartPole: Deep Q-Networks</a></div>
+            <p class="project-desc">DQN implementation solving the continuous CartPole state space with PyTorch and Gymnasium.</p>
           </div>
           <div class="tags">
-            <span class="tag">Python</span><span class="tag">Gymnasium</span><span class="tag">PyTorch</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span>
+            <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">Gymnasium</span>
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="bento-card project-card span-4" data-cat="rl">
           <div>
-            <div class="project-num">07</div>
-            <div class="project-title"><a href="https://github.com/BindhuC06/FrozenLake-Q_Learning" target="_blank" rel="noopener noreferrer">FrozenLake: Q-Learning ↗</a></div>
-            <p class="project-desc">An implementation and analysis of Tabular Q-Learning (off-policy RL) algorithm on the Gymnasium FrozenLake-v1 env. Features hyperparameter tuning (learning rate and discount rate) and performance visualizations.</p>
+            <div class="project-head">
+              <span class="project-num">07 // RL</span>
+              <a href="https://github.com/BindhuC06/FrozenLake-Q_Learning" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+            <div class="project-title"><a href="https://github.com/BindhuC06/FrozenLake-Q_Learning" target="_blank" rel="noopener noreferrer">FrozenLake: Q-Learning</a></div>
+            <p class="project-desc">Tabular off-policy Q-Learning on FrozenLake-v1 with learning rate &amp; discount tuning.</p>
           </div>
           <div class="tags">
-            <span class="tag">Python</span><span class="tag">Gymnasium</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span>
+            <span class="tag">Python</span><span class="tag">Gymnasium</span><span class="tag">NumPy</span>
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="bento-card project-card span-4" data-cat="rl">
           <div>
-            <div class="project-num">08</div>
-            <div class="project-title"><a href="https://github.com/BindhuC06/Multi-Armed-Bandit" target="_blank" rel="noopener noreferrer">Multi-Armed Bandit ↗</a></div>
-            <p class="project-desc">A from-scratch implementation of the Multi-Armed Bandit problem in Python, exploring the famous RL tradeoff — exploration vs exploitation using Epsilon-Greedy action selection.</p>
+            <div class="project-head">
+              <span class="project-num">08 // RL</span>
+              <a href="https://github.com/BindhuC06/Multi-Armed-Bandit" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+            <div class="project-title"><a href="https://github.com/BindhuC06/Multi-Armed-Bandit" target="_blank" rel="noopener noreferrer">Multi-Armed Bandit</a></div>
+            <p class="project-desc">Exploration vs. exploitation study using ε-greedy action selection from scratch.</p>
           </div>
           <div class="tags">
             <span class="tag">Python</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span>
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="bento-card project-card span-6" data-cat="rl">
           <div>
-            <div class="project-num">09</div>
-            <div class="project-title"><a href="https://github.com/BindhuC06/Sentiment-Analysis" target="_blank" rel="noopener noreferrer">Twitter Sentiment Analysis ↗</a></div>
-            <p class="project-desc">Naive Bayes classifier from scratch on 10,000 tweets. Regex preprocessing, Laplace smoothing, log-likelihood scoring. ~96% accuracy on test data.</p>
+            <div class="project-head">
+              <span class="project-num">09 // NLP</span>
+              <a href="https://github.com/BindhuC06/Sentiment-Analysis" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+            <div class="project-title"><a href="https://github.com/BindhuC06/Sentiment-Analysis" target="_blank" rel="noopener noreferrer">Twitter Sentiment Analysis</a></div>
+            <p class="project-desc">Naive Bayes classifier from scratch on 10,000 tweets with Laplace smoothing (~96% accuracy).</p>
           </div>
           <div class="tags">
             <span class="tag">Python</span><span class="tag">NLTK</span><span class="tag">NumPy</span>
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="bento-card project-card span-6" data-cat="rl">
           <div>
-            <div class="project-num">10</div>
-            <div class="project-title"><a href="https://github.com/BindhuC06/Digit-Classifier-Model" target="_blank" rel="noopener noreferrer">MNIST Digit Classifier ↗</a></div>
-            <p class="project-desc">Simple Neural network digit classifier on 70k images with modular ML pipeline, preprocessing, normalization, and reproducible experiment structure.</p>
+            <div class="project-head">
+              <span class="project-num">10 // VISION</span>
+              <a href="https://github.com/BindhuC06/Digit-Classifier-Model" class="mini-action" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
+            <div class="project-title"><a href="https://github.com/BindhuC06/Digit-Classifier-Model" target="_blank" rel="noopener noreferrer">MNIST Digit Classifier</a></div>
+            <p class="project-desc">Modular neural network digit classifier trained on 70k images with TensorFlow &amp; Keras.</p>
           </div>
           <div class="tags">
             <span class="tag">Python</span><span class="tag">TensorFlow</span><span class="tag">Keras</span>
@@ -788,59 +1287,72 @@
 
     <div class="projects-footer">
       <button type="button" class="btn btn-ghost" id="projects-toggle" aria-expanded="false">Show More Projects (5) ↓</button>
-      <a href="https://github.com/BindhuC06?tab=repositories" class="contact-link" target="_blank" rel="noopener noreferrer">View Repositories on GitHub →</a>
+      <a href="https://github.com/BindhuC06?tab=repositories" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">All Repositories ↗</a>
     </div>
   </section>
 
   <!-- SKILLS -->
   <section id="skills">
-    <div class="section-header">
-      <span class="section-label">04 / SKILLS</span>
-      <h2 class="section-title">Core Skills</h2>
+    <div class="sec-head">
+      <div>
+        <span class="sec-label">04 / CAPABILITIES</span>
+        <h2 class="sec-title">Skills &amp; Orgs</h2>
+      </div>
     </div>
 
-    <div class="skills-grid">
-      <div class="skill-group">
+    <div class="skills-bento">
+      <div class="bento-card skill-group">
         <h4>Languages</h4>
-        <div class="skill-tags">
-          <div class="skill-tag">Python</div>
-          <div class="skill-tag">C / C++</div>
-          <div class="skill-tag">Java</div>
-          <div class="skill-tag">SQL</div>
+        <div class="skill-list">
+          <span>Python</span>
+          <span>C / C++</span>
+          <span>Java</span>
+          <span>SQL</span>
         </div>
       </div>
-      <div class="skill-group">
+
+      <div class="bento-card skill-group">
         <h4>ML / AI</h4>
-        <div class="skill-tags">
-          <div class="skill-tag">PyTorch</div>
-          <div class="skill-tag">TensorFlow</div>
-          <div class="skill-tag">Neural Networks</div>
-          <div class="skill-tag">Reinforcement Learning</div>
-          <div class="skill-tag">Computer Vision</div>
+        <div class="skill-list">
+          <span>PyTorch &amp; TensorFlow</span>
+          <span>Reinforcement Learning</span>
+          <span>Computer Vision &amp; GAT</span>
+          <span>Neural Networks</span>
         </div>
       </div>
-      <div class="skill-group">
-        <h4>Tools and Interfaces</h4>
-        <div class="skill-tags">
-          <div class="skill-tag">Git Version Control</div>
-          <div class="skill-tag">Linux / Unix Shells</div>
-          <div class="skill-tag">FastAPI</div>
-          <div class="skill-tag">Shell Programming</div>
+
+      <div class="bento-card skill-group">
+        <h4>Backend &amp; Tools</h4>
+        <div class="skill-list">
+          <span>FastAPI &amp; Pydantic</span>
+          <span>PostgreSQL &amp; SQLAlchemy</span>
+          <span>HTTPX &amp; Git/GitHub</span>
+          <span>Linux / Shell Scripting</span>
         </div>
       </div>
-      <div class="skill-group">
+
+      <div class="bento-card skill-group">
+        <h4>Organizations</h4>
+        <div class="skill-list">
+          <span>CSI Chapter — PR Head</span>
+          <span>KadAI — Secretary</span>
+          <span>GCPC — Member</span>
+        </div>
+      </div>
+
+      <div class="bento-card skill-group coursework-wide">
         <h4>Coursework</h4>
-        <div class="skill-tags">
-          <div class="skill-tag">Data Structures and Algorithms</div>
-          <div class="skill-tag">Computer Organization and Architecture</div>
-          <div class="skill-tag">Operating System</div>
-          <div class="skill-tag">Computer Networks</div>
-          <div class="skill-tag">Object Oriented Programming</div>
-          <div class="skill-tag">Database Management Systems</div>
-          <div class="skill-tag">Artificial intelligence and Machine Learning</div>
-          <div class="skill-tag">Quantum Mechanics and Quantum Computing</div>
-          <div class="skill-tag">Cyber Physical Systems</div>
-          <div class="skill-tag">Neural Networks and Deep Learning</div>
+        <div class="coursework-list">
+          <span class="course-pill">Data Structures and Algorithms</span>
+          <span class="course-pill">Computer Organization and Architecture</span>
+          <span class="course-pill">Operating Systems</span>
+          <span class="course-pill">Computer Networks</span>
+          <span class="course-pill">Object Oriented Programming</span>
+          <span class="course-pill">Database Management Systems</span>
+          <span class="course-pill">Artificial Intelligence and Machine Learning</span>
+          <span class="course-pill">Quantum Mechanics and Quantum Computing</span>
+          <span class="course-pill">Cyber Physical Systems</span>
+          <span class="course-pill">Neural Networks and Deep Learning</span>
         </div>
       </div>
     </div>
@@ -848,71 +1360,361 @@
 
   <!-- CONTACT -->
   <section id="contact">
-    <div class="section-header">
-      <span class="section-label">05 / NETWORKING</span>
-      <h2 class="section-title">Get In Touch</h2>
+    <div class="sec-head">
+      <div>
+        <span class="sec-label">05 / CONNECT</span>
+        <h2 class="sec-title">Get In Touch</h2>
+      </div>
     </div>
-    <p style="font-size: 16px; color: var(--text-dim); max-width: 550px; margin-bottom: 2rem;">
-      Open to research collaborations, internships, and job openings. Drop an email or connect on social platforms.
-    </p>
-    <div class="contact-row">
-      <a href="https://github.com/BindhuC06" class="contact-link" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://www.linkedin.com/in/bindhu-chakka/" class="contact-link" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+
+    <div class="bento-card contact-bento">
+      <div>
+        <p style="font-size: 16px; color: var(--text); font-weight: 600; margin-bottom: 0.35rem;">Open to research collaborations, internships, and engineering roles.</p>
+        <p style="font-size: 13.5px; color: var(--text-dim);">bindulahari2006@gmail.com · Hyderabad, India</p>
+      </div>
+      <div class="contact-actions">
+        <button type="button" class="btn" id="copy-email-btn">Copy Email</button>
+        <a href="https://github.com/BindhuC06" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/bindhu-chakka/" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      </div>
     </div>
   </section>
 
   <footer>
-    © 2026 Bindhu Chakka · Built with HTML &amp; CSS
+    <span>© 2026 Bindhu Chakka</span>
+    <span>Press ⌘K / Ctrl+K for Command Palette</span>
   </footer>
-
 </main>
 
+<!-- SLIDE-OVER EXPERIMENT DRAWER -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="project-drawer" aria-hidden="true">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+    <span class="sec-label" id="drawer-label">EXPERIMENT SPEC</span>
+    <button type="button" class="icon-btn" id="drawer-close">ESC</button>
+  </div>
+  <h3 id="drawer-title" style="font-size:24px; font-weight:800; letter-spacing:-0.02em; margin-bottom:1rem;"></h3>
+  <div id="drawer-body" style="color:var(--text-dim); font-size:14px; line-height:1.7;"></div>
+  <div style="margin-top:2rem;">
+    <a id="drawer-link" href="#" target="_blank" rel="noopener noreferrer" class="btn">Open on GitHub ↗</a>
+  </div>
+</aside>
+
+<!-- COMMAND PALETTE -->
+<div class="cmd-modal" id="cmd-modal" role="dialog" aria-label="Command Palette">
+  <input type="text" class="cmd-input" id="cmd-input" placeholder="Type a command (e.g. projects, theme, email, github)...">
+  <ul class="cmd-list" id="cmd-list">
+    <li class="cmd-item" data-action="goto:#about"><span>Go to About Me</span><span>01</span></li>
+    <li class="cmd-item" data-action="goto:#experience"><span>Go to Experience</span><span>02</span></li>
+    <li class="cmd-item" data-action="goto:#projects"><span>Go to Projects</span><span>03</span></li>
+    <li class="cmd-item" data-action="goto:#skills"><span>Go to Skills &amp; Orgs</span><span>04</span></li>
+    <li class="cmd-item" data-action="toggle-theme"><span>Toggle Dark / Light Mode</span><span>Theme</span></li>
+    <li class="cmd-item" data-action="copy-email"><span>Copy Email Address</span><span>bindulahari2006@gmail.com</span></li>
+    <li class="cmd-item" data-action="open:https://github.com/BindhuC06"><span>Open GitHub Profile</span><span>↗</span></li>
+  </ul>
+</div>
+
 <script>
-  // Theme toggle (dark mode default)
+  // --- 1. THEME (LIGHT DEFAULT) ---
   const themeToggle = document.getElementById('theme-toggle');
   const applyTheme = (theme) => {
     document.documentElement.setAttribute('data-theme', theme);
-    themeToggle.textContent = theme === 'dark' ? '☀ Light Mode' : '☾ Dark Mode';
+    themeToggle.textContent = theme === 'dark' ? '☀' : '☾';
   };
+  applyTheme(localStorage.getItem('portfolio-theme') || 'light');
 
-  const savedTheme = localStorage.getItem('portfolio-theme') || 'dark';
-  applyTheme(savedTheme);
-
-  themeToggle.addEventListener('click', () => {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
-    const next = current === 'dark' ? 'light' : 'dark';
+  const toggleTheme = () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     localStorage.setItem('portfolio-theme', next);
     applyTheme(next);
+  };
+  themeToggle.addEventListener('click', toggleTheme);
+
+  // --- 2. INTERACTIVE ATTENTION GRAPH CANVAS ---
+  const canvas = document.getElementById('graph-bg');
+  const ctx = canvas.getContext('2d');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let width = 0, height = 0;
+  const mouse = { x: -9999, y: -9999, active: false };
+  const nodes = [];
+
+  const initGraph = () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    nodes.length = 0;
+    const count = Math.min(72, Math.max(28, Math.floor((width * height) / 22000)));
+    for (let i = 0; i < count; i++) {
+      nodes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: 1.8 + Math.random() * 1.4
+      });
+    }
+  };
+
+  window.addEventListener('resize', initGraph);
+  window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.active = true;
+  }, { passive: true });
+  window.addEventListener('mouseleave', () => { mouse.active = false; });
+
+  const renderGraph = () => {
+    ctx.clearRect(0, 0, width, height);
+    const rgb = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '248, 203, 18';
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const baseNodeAlpha = isLight ? 0.16 : 0.22;
+    const maxDist = 145;
+    const cursorRadius = 210;
+
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (!reducedMotion) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > width) n.vx *= -1;
+        if (n.y < 0 || n.y > height) n.vy *= -1;
+      }
+
+      const dm = mouse.active ? Math.hypot(n.x - mouse.x, n.y - mouse.y) : 9999;
+      const boost = dm < cursorRadius ? 1 - dm / cursorRadius : 0;
+
+      for (let j = i + 1; j < nodes.length; j++) {
+        const m = nodes[j];
+        const d = Math.hypot(n.x - m.x, n.y - m.y);
+        if (d < maxDist) {
+          const dm2 = mouse.active ? Math.hypot(m.x - mouse.x, m.y - mouse.y) : 9999;
+          const boost2 = dm2 < cursorRadius ? 1 - dm2 / cursorRadius : 0;
+          const edgeBoost = Math.max(boost, boost2);
+          const alpha = (1 - d / maxDist) * (0.08 + edgeBoost * 0.55);
+          ctx.strokeStyle = edgeBoost > 0.05
+            ? `rgba(${rgb}, ${alpha})`
+            : isLight ? `rgba(17, 17, 19, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
+          ctx.lineWidth = 0.7 + edgeBoost * 1.1;
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(m.x, m.y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = boost > 0.05
+        ? `rgba(${rgb}, ${0.35 + boost * 0.65})`
+        : isLight ? `rgba(17, 17, 19, ${baseNodeAlpha})` : `rgba(255, 255, 255, ${baseNodeAlpha})`;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r + boost * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (!reducedMotion) requestAnimationFrame(renderGraph);
+  };
+
+  initGraph();
+  renderGraph();
+
+  // --- 3. HERO DIAMOND MAGNETIC TILT & CARD SPOTLIGHT ---
+  const heroDiamond = document.getElementById('hero-diamond');
+  const heroTile = document.getElementById('hero-portrait-tile');
+  if (heroDiamond && heroTile && !reducedMotion) {
+    heroTile.addEventListener('mousemove', (e) => {
+      const r = heroTile.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / 22;
+      const dy = (e.clientY - (r.top + r.height / 2)) / 22;
+      heroDiamond.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    heroTile.addEventListener('mouseleave', () => {
+      heroDiamond.style.transform = 'translate(0px, 0px)';
+    });
+  }
+
+  document.querySelectorAll('.bento-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
   });
 
-  // Projects dropdown toggle
+  // --- 4. INTERACTIVE BENTO WIDGETS ---
+  const simBtn = document.getElementById('sim-concurrency-btn');
+  const simOut = document.getElementById('sim-concurrency-out');
+  simBtn.addEventListener('click', () => {
+    simOut.innerHTML = 'Locking row via <strong>with_for_update()</strong>...';
+    setTimeout(() => {
+      simOut.innerHTML = 'State: <strong>BOOKED</strong> · 500 reqs → <strong>1 success</strong>, 499 HTTP 409 conflicts, <strong>0 double-bookings</strong> (154.17ms P95).';
+    }, 320);
+  });
+
+  const akiraData = {
+    status: '&gt; akira --status: <strong>ACTIVE BUILD</strong> · unified workspace &amp; workflow kernel.',
+    focus: '&gt; akira --focus: built for students &amp; engineers to organize tasks and deep work.',
+    stack: '&gt; akira --stack: <strong>Python</strong> modular CLI &amp; automation architecture.'
+  };
+  document.querySelectorAll('.akira-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.akira-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('akira-out').innerHTML = akiraData[tab.dataset.akira];
+    });
+  });
+
+  const policyBtn = document.getElementById('toggle-policy-btn');
+  const policyLine = document.getElementById('policy-line');
+  let isPpo = true;
+  policyBtn.addEventListener('click', () => {
+    isPpo = !isPpo;
+    if (isPpo) {
+      policyBtn.textContent = 'Mode: PPO ($10,243.67)';
+      policyLine.setAttribute('points', '0,42 35,38 70,35 105,30 140,28 175,22 210,19 260,14');
+    } else {
+      policyBtn.textContent = 'Mode: DQN (32 liquidations)';
+      policyLine.setAttribute('points', '0,38 35,18 70,48 105,15 140,46 175,20 210,49 260,34');
+    }
+  });
+
+  // --- 5. PROJECT FILTERS & DROPDOWN ---
   const projectsToggle = document.getElementById('projects-toggle');
   const projectsMore = document.getElementById('projects-more');
-
   projectsToggle.addEventListener('click', () => {
     const isOpen = projectsMore.classList.toggle('open');
     projectsToggle.setAttribute('aria-expanded', String(isOpen));
     projectsToggle.textContent = isOpen ? 'Show Fewer Projects ↑' : 'Show More Projects (5) ↓';
     if (isOpen) {
-      projectsMore.querySelectorAll('.project-card').forEach(card => card.classList.add('visible'));
+      projectsMore.querySelectorAll('.project-card').forEach(c => c.classList.add('visible'));
     }
   });
 
-  // Simple clean scroll spy reveal script to handle content rendering beautifully
-  const sections = document.querySelectorAll('section, .exp-card, .project-card');
+  document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      const filter = pill.dataset.filter;
+      if (filter !== 'all' && !projectsMore.classList.contains('open')) {
+        projectsMore.classList.add('open');
+        projectsToggle.textContent = 'Show Fewer Projects ↑';
+        projectsMore.querySelectorAll('.project-card').forEach(c => c.classList.add('visible'));
+      }
+      document.querySelectorAll('.project-card').forEach(card => {
+        card.classList.toggle('hidden-by-filter', filter !== 'all' && card.dataset.cat !== filter);
+      });
+    });
+  });
+
+  // --- 6. SLIDE-OVER EXPERIMENT DRAWER ---
+  const specs = {
+    reservation: {
+      title: 'High-Concurrency Reservation Engine',
+      url: 'https://github.com/BindhuC06/High-Concurrency-Reservation-Engine-',
+      body: `<p>Built a transactional FastAPI backend for event seat reservations, managing the <strong>AVAILABLE → HELD → BOOKED / CANCELLED</strong> lifecycle and preventing double-bookings via PostgreSQL row-level locking (<code>with_for_update()</code>).</p><br><p>Validated <strong>0 double-booking behaviour</strong> using HTTPX load scripts: 500 concurrent requests on a single seat (1 success, 499 conflicts) and 500 requests across 100 seats (100 reservations, 400 HTTP 409 conflicts).</p><br><p>Profiled latency from 17.32 ms baseline to 104.50 ms average (154.17 ms P95) under 10 concurrent requests.</p>`
+    },
+    trading: {
+      title: 'Deep RL Stock Trading Agent',
+      url: 'https://github.com/BindhuC06/Stock-Trading-Agent-Powered-BY-Reinforcement-Learning',
+      body: `<p>Built a Gymnasium-compatible single-stock trading environment using historical JEPQ market data (OHLCV) and technical indicators (15-day SMA, RSI).</p><br><p>Diagnosed policy oscillation in an initial discrete-action PyTorch DQN (32 full liquidations over 131 test days) and migrated to a continuous-action <strong>PPO Actor-Critic</strong> model ([-1.0, 1.0]) for fractional position sizing.</p><br><p>Evaluated on an unseen 20% hold-out test set against Buy &amp; Hold ($10,937.93) and Random ($10,237.30): the PPO agent ($10,243.67) eliminated oscillation and outperformed the random floor.</p>`
+    }
+  };
+
+  const drawer = document.getElementById('project-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  const closeDrawer = () => {
+    drawer.classList.remove('open');
+    backdrop.classList.remove('open');
+    cmdModal.classList.remove('open');
+  };
+
+  document.querySelectorAll('[data-inspect]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = specs[btn.dataset.inspect];
+      document.getElementById('drawer-title').textContent = s.title;
+      document.getElementById('drawer-body').innerHTML = s.body;
+      document.getElementById('drawer-link').href = s.url;
+      drawer.classList.add('open');
+      backdrop.classList.add('open');
+    });
+  });
+
+  document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+
+  // --- 7. COMMAND PALETTE & COPY EMAIL ---
+  const cmdModal = document.getElementById('cmd-modal');
+  const cmdInput = document.getElementById('cmd-input');
+  const openCmd = () => {
+    cmdModal.classList.add('open');
+    backdrop.classList.add('open');
+    cmdInput.value = '';
+    cmdInput.focus();
+    document.querySelectorAll('.cmd-item').forEach(i => i.style.display = 'flex');
+  };
+
+  document.getElementById('cmd-trigger').addEventListener('click', openCmd);
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      cmdModal.classList.contains('open') ? closeDrawer() : openCmd();
+    } else if (e.key === 'Escape') {
+      closeDrawer();
+    }
+  });
+
+  cmdInput.addEventListener('input', () => {
+    const q = cmdInput.value.toLowerCase();
+    document.querySelectorAll('.cmd-item').forEach(item => {
+      item.style.display = item.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+    });
+  });
+
+  const copyEmail = () => {
+    navigator.clipboard.writeText('bindulahari2006@gmail.com');
+    const btn = document.getElementById('copy-email-btn');
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => btn.textContent = 'Copy Email', 1800);
+  };
+  document.getElementById('copy-email-btn').addEventListener('click', copyEmail);
+
+  document.querySelectorAll('.cmd-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const act = item.dataset.action;
+      closeDrawer();
+      if (act.startsWith('goto:')) document.querySelector(act.slice(5)).scrollIntoView({ behavior: 'smooth' });
+      else if (act === 'toggle-theme') toggleTheme();
+      else if (act === 'copy-email') copyEmail();
+      else if (act.startsWith('open:')) window.open(act.slice(5), '_blank', 'noopener,noreferrer');
+    });
+  });
+
+  // --- 8. SCROLL PROGRESS, NAV SPY & REVEAL ---
+  const scrollProgress = document.getElementById('scroll-progress');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const trackedSections = document.querySelectorAll('main section[id]');
+
+  const updateScroll = () => {
+    const y = window.scrollY;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    scrollProgress.style.width = `${h > 0 ? Math.min(100, (y / h) * 100) : 0}%`;
+    let active = '';
+    trackedSections.forEach(sec => {
+      if (y >= sec.offsetTop - 200) active = sec.id;
+    });
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${active}`));
+  };
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  updateScroll();
+
+  const revealTargets = document.querySelectorAll('section, .bento-card');
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
+      if (entry.isIntersecting) entry.target.classList.add('visible');
     });
   }, { threshold: 0.05 });
 
-  sections.forEach(sec => {
-    sec.classList.add('reveal');
-    observer.observe(sec);
+  revealTargets.forEach(el => {
+    el.classList.add('reveal');
+    observer.observe(el);
   });
 </script>
-
 </body>
 </html>
