@@ -236,7 +236,6 @@
     line-height: 1.1;
   }
 
-  /* --- HERO BENTO --- */
   #hero {
     padding-top: 4rem;
     display: grid;
@@ -461,7 +460,7 @@
     border: 1px solid var(--border);
     padding: 2rem;
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     backdrop-filter: blur(12px);
     transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
   }
@@ -470,6 +469,7 @@
     content: '';
     position: absolute;
     inset: 0;
+    clip-path: inset(0);
     background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--accent-dim), transparent 60%);
     opacity: 0;
     transition: opacity 0.3s ease;
@@ -478,8 +478,15 @@
 
   .bento-card:hover::before { opacity: 1; }
   .bento-card:hover {
+    z-index: 5;
     border-color: var(--accent);
     box-shadow: 0 18px 40px var(--shadow);
+  }
+
+  .bento-card:hover .card-peek {
+    opacity: 1;
+    z-index: 20;
+    transform: translateY(0) scale(1);
   }
 
   /* --- ABOUT BENTO --- */
@@ -654,6 +661,20 @@
     min-height: 270px;
   }
 
+  .card-peek {
+    position: absolute;
+    top: -58px;
+    right: 22px;
+    width: 118px;
+    height: auto;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+    transform: translateY(28px) scale(0.92);
+    transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.16));
+  }
+
   .project-card.hidden-by-filter {
     display: none;
   }
@@ -784,6 +805,7 @@
     max-height: 2400px;
     opacity: 1;
     margin-top: 1.25rem;
+    padding-top: 64px;
   }
 
   .projects-footer {
@@ -1056,10 +1078,10 @@
         <span class="cv-corner tr"></span>
         <span class="cv-corner bl"></span>
         <span class="cv-corner br"></span>
-        <span class="cv-label">BINDHU // 0.99</span>
+        <span class="cv-label">BEE // 0.99</span>
         <div class="diamond-frame" id="hero-diamond">
           <div class="diamond-inner">
-            <img src="./avatar.gif" alt="Bindhu Chakka avatar">
+            <img src="./avatar-portrait.jpg" alt="Bindhu Chakka avatar">
           </div>
         </div>
       </div>
@@ -1648,6 +1670,13 @@
   }
 
   document.querySelectorAll('.bento-card').forEach(card => {
+    const peek = document.createElement('img');
+    peek.src = './peeking.png';
+    peek.className = 'card-peek';
+    peek.alt = '';
+    peek.setAttribute('aria-hidden', 'true');
+    card.appendChild(peek);
+
     card.addEventListener('mousemove', (e) => {
       const r = card.getBoundingClientRect();
       card.style.setProperty('--mx', `${e.clientX - r.left}px`);
